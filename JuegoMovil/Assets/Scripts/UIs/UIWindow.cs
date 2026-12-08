@@ -1,6 +1,6 @@
 using DG.Tweening;
-using NaughtyAttributes;
 using UnityEngine;
+
 public class UIWindow : MonoBehaviour
 {
     [Header("Data")]
@@ -21,60 +21,122 @@ public class UIWindow : MonoBehaviour
     public RectTransform CanvasRectTransform => _canvasRectTransform;
     public string Id => _id;
 
-    private bool _isShowing = false;
+    private RectTransform _cachedGroupRectTransform;
+    private Tween _activeTween;
+    private bool _isShowing;
 
-    void Start()
-    {        
+    private void Start()
+    {
         Initialize();
     }
 
-    
+    protected virtual void OnDestroy()
+    {
+        if (_activeTween != null)
+        {
+            _activeTween.Kill();
+            _activeTween = null;
+        }
+    }
+
     public virtual void Initialize()
     {
+        CacheGroupRectTransform();
+
         if (_hideOnStart)
         {
             Hide(true);
         }
-    }    
-    public virtual void Show(bool instant = false)
-    {        
-        if (instant)
-        {            
-            _canvasRectTransform.gameObject.SetActive(true);
-        }        
-        else
+    }
+
+    private RectTransform CacheGroupRectTransform()
+    {
+        if (_cachedGroupRectTransform == null && _canvasGroup != null)
         {
-            _isShowing = true;
-            _canvasGroup.transform.localScale = Vector3.zero;
+            _cachedGroupRectTransform = _canvasGroup.GetComponent<RectTransform>();
+        }
+
+        return _cachedGroupRectTransform;
+    }
+
+    public virtual void Show(bool instant = false)
+    {
+        if (_canvasRectTransform == null) return;
+
+        RectTransform groupRect = CacheGroupRectTransform();
+
+        if (_activeTween != null)
+        {
+            _activeTween.Kill();
+            _activeTween = null;
+        }
+
+        if (instant || groupRect == null)
+        {
+            _isShowing = false;
+            if (groupRect != null) groupRect.localScale = Vector3.one;
             _canvasRectTransform.gameObject.SetActive(true);
-            RectTransform rectTransform = _canvasGroup.GetComponent<RectTransform>();
-            rectTransform.DOScale(Vector3.one, showDuration).SetEase(showEase).OnComplete(() =>
+            return;
+        }
+
+        _isShowing = true;
+        groupRect.localScale = Vector3.zero;
+        _canvasRectTransform.gameObject.SetActive(true);
+        _activeTween = groupRect.DOScale(Vector3.one, showDuration)
+            .SetEase(showEase)
+            .SetUpdate(true)
+            .OnComplete(() =>
             {
                 _isShowing = false;
+                _activeTween = null;
             });
-        }
     }
-    
+
     public virtual void Hide(bool instant = false)
-    {        
-        if (instant)
+    {
+        if (_canvasRectTransform == null) return;
+
+        RectTransform groupRect = CacheGroupRectTransform();
+
+        if (instant || groupRect == null)
         {
-            _canvasRectTransform.gameObject.SetActive(false);
-        }        
-        else
-        {
-            if (_isShowing)
+            if (_activeTween != null)
             {
-                Debug.Log("Window is currently showing. Cannot hide until the show animation is complete.");
-                return;
+                _activeTween.Kill();
+                _activeTween = null;
             }
-            RectTransform rectTransform = _canvasGroup.GetComponent<RectTransform>();
-            rectTransform.DOScale(Vector3.zero, hideDuration).SetEase(hideEase).OnComplete(() =>
-            {
-                _canvasRectTransform.gameObject.SetActive(false);
-            });
+
+            _isShowing = false;
+            _canvasRectTransform.gameObject.SetActive(false);
+            return;
         }
+
+        if (_isShowing)
+        {
+            if (_activeTween != null)
+            {
+                _activeTween.Kill();
+                _activeTween = null;
+            }
+
+            _isShowing = false;
+        }
+        else if (_activeTween != null)
+        {
+            _activeTween.Kill();
+            _activeTween = null;
+        }
+
+        _activeTween = groupRect.DOScale(Vector3.zero, hideDuration)
+            .SetEase(hideEase)
+            .SetUpdate(true)
+            .OnComplete(() =>
+            {
+                _activeTween = null;
+                if (_canvasRectTransform != null)
+                {
+                    _canvasRectTransform.gameObject.SetActive(false);
+                }
+            });
     }
-
-
 }

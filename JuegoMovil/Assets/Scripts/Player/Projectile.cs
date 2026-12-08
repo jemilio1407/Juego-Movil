@@ -7,7 +7,13 @@ public class Projectile : MonoBehaviour
     [SerializeField] private int damage = 1;
     [SerializeField] private float lifetime = 3f;
 
+    private Transform cachedTransform;
     private bool hasHit;
+
+    private void Awake()
+    {
+        cachedTransform = transform;
+    }
 
     private void Start()
     {
@@ -16,7 +22,7 @@ public class Projectile : MonoBehaviour
 
     private void Update()
     {
-        transform.Translate(Vector3.right * speed * Time.deltaTime);
+        cachedTransform.Translate(Vector3.right * (speed * Time.deltaTime), Space.Self);
     }
 
     private void OnTriggerEnter2D(Collider2D other)

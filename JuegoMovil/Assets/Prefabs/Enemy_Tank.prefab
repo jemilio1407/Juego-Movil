@@ -181,9 +181,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca9ea2075716d104ea18645f438dfb0f, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  enemyType: 1
   maxHealth: 5
   moveSpeed: 3
   scoreValue: 1
+  maxLifetime: 15
+  waveAmplitude: 1.25
+  waveFrequency: 3
+  minVerticalBound: -4
+  maxVerticalBound: 3
+  fastSpeedMultiplier: 2
+  powerUpPrefabs:
+  - {fileID: 7001000000000000001, guid: a1b2c3d4e5f6401189ab012345670001, type: 3}
+  - {fileID: 7002000000000000001, guid: a1b2c3d4e5f6401189ab012345670002, type: 3}
+  - {fileID: 7003000000000000001, guid: a1b2c3d4e5f6401189ab012345670003, type: 3}
+  dropChance: 0.15
+  tankDropChance: 0.45
 --- !u!95 &7123456789012345002
 Animator:
   serializedVersion: 5

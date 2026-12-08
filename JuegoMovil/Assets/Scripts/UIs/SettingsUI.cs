@@ -1,7 +1,7 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using NaughtyAttributes;
-using System.Collections;
 using Dino.Utility.Audio;
 using AudioType = Dino.Utility.Audio.AudioType;
 
@@ -37,6 +37,14 @@ public class SettingsUI : UIWindow
         }
 
         StartCoroutine(ApplyInitialAudioSettings(isMusicOn, isSFXOn));
+    }
+
+    protected override void OnDestroy()
+    {
+        if (musicToggle != null) musicToggle.onValueChanged.RemoveListener(OnMusicToggleChanged);
+        if (sfxToggle != null) sfxToggle.onValueChanged.RemoveListener(OnSFXToggleChanged);
+
+        base.OnDestroy();
     }
 
     private IEnumerator ApplyInitialAudioSettings(bool musicOn, bool sfxOn)
@@ -99,27 +107,16 @@ public class SettingsUI : UIWindow
 
     public void OnCloseClicked()
     {
-        Time.timeScale = 1f;
         Hide();
-        StopAllCoroutines();
-
-        if (GameManager.Instance != null)
-        {
-            StartCoroutine(RepauseAfterHideRoutine());
-        }
-    }
-
-    private IEnumerator RepauseAfterHideRoutine()
-    {
-        yield return new WaitForSecondsRealtime(0.5f);
-        Time.timeScale = 0f;
     }
 
     #region Test Methods
+
     [Button("Test Show")]
     private void TestShow() { Show(); }
 
     [Button("Test Hide")]
     private void TestHide() { Hide(); }
+
     #endregion
 }
